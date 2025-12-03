@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Direito Agrário - Curso Completo</title>
+    <style>
+        :root {
+            --primary: #2e7d32; /* Verde Agrário */
+            --primary-dark: #1b5e20;
+            --secondary: #f1f8e9;
+            --accent: #ff6f00; /* Laranja terra */
+            --text: #333;
+            --white: #ffffff;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body {
+            background-color: #e0e0e0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--white);
+            margin: 20px;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-height: 80vh;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1 { margin: 0; font-size: 1.8rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        h1 span { font-size: 2rem; }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 1rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+            background: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Screens */
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+
+        /* Start Screen Filters */
+        .filters {
+            background: var(--secondary);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            border: 1px solid #c5e1a5;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 8px; font-weight: 600; color: var(--primary-dark); }
+        select, input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+
+        /* Question Card */
+        .question-card {
+            background: #fff;
+            padding: 10px;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .badges { display: flex; gap: 10px; flex-wrap: wrap;}
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge.fácil { background-color: var(--success); }
+        .badge.médio { background-color: var(--warning); }
+        .badge.difícil { background-color: var(--danger); }
+        .badge.id { background-color: #607d8b; }
+        .badge.tema { background-color: var(--primary); font-weight: normal; text-transform: none; }
+
+        .bookmark-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #ccc;
+            transition: color 0.2s;
+        }
+        .bookmark-btn.active { color: var(--accent); }
+        .bookmark-btn:hover { transform: scale(1.1); }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #222;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            padding: 18px 20px;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.05rem;
+            position: relative;
+            color: var(--text);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #f1f8e9;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .option-btn.correct::after {
+            content: "✓";
+            position: absolute;
+            right: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background-color: #ffebee;
+            color: #c62828;
+            opacity: 0.8;
+        }
+        .option-btn.wrong::after {
+            content: "✕";
+            position: absolute;
+            right: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .option-btn:disabled { cursor: default; }
+
+        /* Feedback Section */
+        .feedback-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background-color: #e3f2fd;
+            border-left: 6px solid #2196f3;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        .feedback-box.visible { display: block; }
+        
+        .feedback-header { font-weight: bold; font-size: 1.1rem; color: #1565c0; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;}
+        .feedback-text { line-height: 1.6; color: #37474f; }
+        .source-ref { 
+            margin-top: 15px; 
+            padding-top: 10px; 
+            border-top: 1px solid rgba(0,0,0,0.1); 
+            font-size: 0.9rem; 
+            color: #455a64; 
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: opacity 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary { background-color: var(--primary); color: white; box-shadow: 0 4px 0 #1b5e20; }
+        .btn-primary:active { box-shadow: 0 2px 0 #1b5e20; transform: translateY(2px); }
+        
+        .btn-secondary { background-color: #78909c; color: white; box-shadow: 0 4px 0 #455a64; }
+        .btn-secondary:active { box-shadow: 0 2px 0 #455a64; transform: translateY(2px); }
+
+        .btn:disabled { background-color: #cfd8dc; color: #90a4ae; box-shadow: none; cursor: not-allowed; transform: none; }
+
+        /* Result Screen */
+        .result-screen { text-align: center; padding: 20px; }
+        .score-display {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+            text-shadow: 2px 2px 0px #c5e1a5;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .stat-card {
+            background: var(--secondary);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #c5e1a5;
+        }
+        .stat-val { font-size: 1.5rem; font-weight: bold; color: var(--primary-dark); }
+        .stat-label { font-size: 0.9rem; color: #666; }
+
+        /* Footer Copyright Style */
+        .app-footer {
+            margin-top: auto;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 15px; margin: 10px; }
+            h1 { font-size: 1.4rem; }
+            .option-btn { padding: 15px; font-size: 1rem; }
+            .controls { flex-direction: column-reverse; gap: 15px; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><span>🌾</span> Direito Agrário <small style="font-size: 0.9rem; color: #666; font-weight: normal; margin-left: 10px;"></small></h1>
+        <div class="stats-bar" id="topStats" style="display:none;">
+            <span>Questão: <b id="qCount">1/60</b></span>
+            <span>Acertos: <b id="scoreDisplay">0</b></span>
+        </div>
+    </header>
+
+    <!-- TELA INICIAL -->
+    <div id="startScreen" class="screen active">
+        <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 5px solid var(--primary);">
+            <h3 style="margin-top:0; color: var(--primary-dark);">Instruções</h3>
+            <p>Este quiz contém <strong>60 questões</strong> geradas estritamente a partir do contéudo ministrado em sala de aula.</p>
+            <ul style="padding-left: 20px;">
+                <li>Abrange: Princípios, Usucapião, Reforma Agrária, Contratos, Procedimento Discriminatório e Questões Práticas da Atividade.</li>
+                <li>Cada resposta possui justificativa detalhada com a página da fonte.</li>
+                <li>Você pode exportar seus resultados e revisões ao final.</li>
+            </ul>
+        </div>
+        
+        <div class="filters">
+            <div class="form-group">
+                <label for="filterDifficulty">Filtrar Dificuldade</label>
+                <select id="filterDifficulty">
+                    <option value="all">Todas as dificuldades</option>
+                    <option value="fácil">Fácil</option>
+                    <option value="médio">Médio</option>
+                    <option value="difícil">Difícil</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filterSearch">Filtrar por Tópico (Palavra-chave)</label>
+                <input type="text" id="filterSearch" placeholder="Ex: usucapião, contratos...">
+            </div>
+            <div class="form-group">
+                <label>Configurações</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="shuffleQuestions" checked> <label for="shuffleQuestions">Embaralhar Ordem</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="shuffleOptions" checked> <label for="shuffleOptions">Embaralhar Alternativas (Texto)</label>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="startQuiz()" style="width: 100%; padding: 18px; font-size: 1.2rem; justify-content: center;">INICIAR QUIZ</button>
+        <p style="text-align: center; margin-top: 15px; color: #777;">Total disponível: <span id="totalQuestionsCount">0</span> questões</p>
+    </div>
+
+    <!-- TELA DO QUIZ -->
+    <div id="quizScreen" class="screen">
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-meta">
+                <div class="badges">
+                    <span class="badge id" id="qId">Q001</span>
+                    <span class="badge" id="qDifficulty">Fácil</span>
+                    <span class="badge tema" id="qTheme">Tema</span>
+                </div>
+                <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()" title="Salvar para revisão">★</button>
+            </div>
+            
+            <div class="question-text" id="qText">Carregando pergunta...</div>
+            
+            <div class="options-grid" id="optionsContainer">
+                <!-- Opções injetadas via JS -->
+            </div>
+        </div>
+
+        <div class="feedback-box" id="feedbackArea">
+            <div class="feedback-header"><span style="font-size: 1.5rem">💡</span> Explicação</div>
+            <p class="feedback-text" id="feedbackText">Texto da justificativa...</p>
+            <div class="source-ref">
+                <span>📖</span> <span id="feedbackSource">Fonte: Pág. X - "...trecho..."</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="quitQuiz()">Encerrar / Sair</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Próxima Questão ➔</button>
+        </div>
+    </div>
+
+    <!-- TELA DE RESULTADOS -->
+    <div id="resultScreen" class="screen result-screen">
+        <h2 style="color: var(--primary);">Quiz Finalizado!</h2>
+        <div class="score-display" id="finalScore">0%</div>
+        <p>Você completou o questionário.</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val" id="resCorrect">0</div>
+                <div class="stat-label">Acertos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="resWrong">0</div>
+                <div class="stat-label">Erros</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="resBookmarked">0</div>
+                <div class="stat-label">Marcadas p/ Revisão</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-secondary" style="background-color: #1976d2;" onclick="generatePerformanceReport()">📊 Baixar Relatório Gráfico</button>
+            <button class="btn btn-primary" onclick="location.reload()">🔄 Novo Quiz</button>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: left; font-size: 0.9rem; color: #666; border-top: 1px solid #ddd; padding-top: 10px;">
+            <p><strong>Nota:</strong> Este quiz é uma ferramenta de apoio. Sempre consulte o material original (PDF) para aprofundamento.</p>
+        </div>
+    </div>
+
+    <!-- RODAPÉ FIXO -->
+    <div class="app-footer">
+        © 2025 Aleuciano. Todos os direitos reservados.
+    </div>
+</div>
+
+<script>
+/**
+ * BANCO DE QUESTÕES
+ * Extraído estritamente do PDF "DIREITO AGRÁRIO (3).pdf" e da "Atividade de Direito Agrário (1).pdf"
+ */
+const QUESTIONS_DB = [
+    // --- INTRODUÇÃO E COMPETÊNCIAS ---
+    {
+        id: "Q001",
+        tema: "Introdução e Competências",
+        enunciado: "O Direito Agrário é definido no texto como uma área que abrange normas de direito público e privado. Qual exemplo é citado para ilustrar a presença do direito público nessa disciplina?",
+        alternativas: [
+            "A) A tributação rural e a desapropriação para reforma agrária.",
+            "B) Os contratos de arrendamento e parceria rural.",
+            "C) A compra e venda de insumos entre particulares.",
+            "D) A negociação de commodities em bolsas de valores."
+        ],
+        correta: 0,
+        dificuldade: "fácil",
+        justificativa: "O texto cita explicitamente que, embora existam regras de direito privado, o direito público se manifesta na intervenção estatal, exemplificando com a tributação rural e a desapropriação.",
+        sourcePages: [1],
+        sourceExcerpt: "direito público, exemplo, tributação rural... o Estado pode desapropriar..."
+    },
+    {
+        id: "Q002",
+        tema: "Introdução e Competências",
+        enunciado: "Segundo o Art. 22 da Constituição Federal, a competência para legislar sobre Direito Agrário é:",
+        alternativas: [
+            "A) Comum a todos os entes federados.",
+            "B) Privativa da União.",
+            "C) Exclusiva dos Municípios.",
+            "D) Concorrente entre União e Estados."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O Art. 22 da CF estabelece que compete privativamente à União legislar sobre direito civil, comercial, penal... e agrário.",
+        sourcePages: [1, 3],
+        sourceExcerpt: "Compete privativamente à União legislar sobre: I direito civil... agrário..."
+    },
+    {
+        id: "Q003",
+        tema: "Introdução e Competências",
+        enunciado: "O Art. 126 da Constituição Federal trata da resolução de conflitos fundiários. A quem compete propor a criação de varas especializadas para questões agrárias?",
+        alternativas: [
+            "A) Ao Congresso Nacional.",
+            "B) Ao Tribunal de Justiça (Justiça Estadual).",
+            "C) Ao INCRA.",
+            "D) Ao Ministério Público Federal."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O texto cita o Art. 126 da CF: 'Para dirimir conflitos fundiários, o Tribunal de Justiça proporá a criação de varas especializadas'.",
+        sourcePages: [1],
+        sourceExcerpt: "o Tribunal de Justiça proporá a criação de varas especializadas... refere-se à Justiça Estadual."
+    },
+    {
+        id: "Q004",
+        tema: "Introdução e Competências",
+        enunciado: "No contexto da desapropriação para reforma agrária (Art. 184 da CF), como é feita a indenização do imóvel rural?",
+        alternativas: [
+            "A) Em dinheiro, à vista.",
+            "B) Em Títulos da Dívida Agrária (TDA), resgatáveis em até 20 anos.",
+            "C) Em Títulos da Dívida Pública, resgatáveis em 10 anos.",
+            "D) Mediante permuta por terras devolutas."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A indenização é feita em títulos da dívida agrária, com cláusula de preservação do valor real, resgatáveis no prazo de até vinte anos.",
+        sourcePages: [1, 6],
+        sourceExcerpt: "indenização em títulos da dívida agrária... resgatáveis no prazo de até vinte anos."
+    },
+    {
+        id: "Q005",
+        tema: "Introdução e Competências",
+        enunciado: "Sobre a diferença entre Direito Público e Privado mencionada no texto, é correto afirmar:",
+        alternativas: [
+            "A) O direito público é disponível, podendo ser negociado livremente.",
+            "B) O direito privado não possui nenhuma regra ou limitação.",
+            "C) O direito público é indisponível, contendo regras que não podem ser violadas.",
+            "D) O direito agrário pertence exclusivamente ao direito privado."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "O texto afirma: 'O direito público é um direito indisponível... regras que não podem ser violadas'.",
+        sourcePages: [1],
+        sourceExcerpt: "O direito público é um direito indisponível, diferentemente do direito privado..."
+    },
+
+    // --- PRINCÍPIOS ---
+    {
+        id: "Q006",
+        tema: "Princípios Fundamentais",
+        enunciado: "Qual princípio é identificado no texto como 'O mais importante!' do Direito Agrário, servindo de alicerce para todos os outros?",
+        alternativas: [
+            "A) Princípio da Autonomia da Vontade.",
+            "B) Princípio da Função Social da Propriedade Rural.",
+            "C) Princípio da Preservação Ambiental.",
+            "D) Princípio da Livre Iniciativa."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O texto destaca: 'Princípio da Função Social da Propriedade Rural (O mais importante!). Este é o princípio central...'.",
+        sourcePages: [2],
+        sourceExcerpt: "Princípio da Função Social da Propriedade Rural (O mais importante!)."
+    },
+    {
+        id: "Q007",
+        tema: "Princípios Fundamentais",
+        enunciado: "O Princípio da Privatização das Terras Públicas (Despublicização) estabelece que:",
+        alternativas: [
+            "A) O Estado deve manter a propriedade de todas as terras rurais.",
+            "B) As terras públicas devem ser preferencialmente destinadas a atividades particulares (reforma agrária/agrícola).",
+            "C) É proibida a venda de terras públicas em qualquer hipótese.",
+            "D) As terras devolutas devem ser transformadas em reservas estatais."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O princípio dita que, como regra, a atividade agrária deve ser exercida por particulares, devendo as terras públicas ser destinadas a essa finalidade.",
+        sourcePages: [3],
+        sourceExcerpt: "Como regra, a atividade agrária deve ser exercida por particulares... terras públicas... destinadas..."
+    },
+    {
+        id: "Q008",
+        tema: "Princípios Fundamentais",
+        enunciado: "A Constituição oferece dupla proteção à pequena e média propriedade rural. Uma delas é a impenhorabilidade. Qual é a condição para essa proteção?",
+        alternativas: [
+            "A) Que a dívida seja decorrente da atividade produtiva e a propriedade trabalhada pela família.",
+            "B) Que o proprietário seja pessoa jurídica.",
+            "C) Que a área seja inferior a 1 módulo fiscal.",
+            "D) Que a dívida seja com bancos privados apenas."
+        ],
+        correta: 0,
+        dificuldade: "médio",
+        justificativa: "A impenhorabilidade se aplica à pequena propriedade rural, 'desde que trabalhada pela família', para dívidas decorrentes de sua atividade produtiva (Art. 5º, XXVI, CF).",
+        sourcePages: [3],
+        sourceExcerpt: "não pode ser penhorada por dívidas decorrentes de sua atividade produtiva."
+    },
+    {
+        id: "Q009",
+        tema: "Princípios Fundamentais",
+        enunciado: "Em relação ao Princípio da Utilização da Terra Sobreposta à Titulação Dominial, o que o Direito Agrário valoriza mais?",
+        alternativas: [
+            "A) O registro formal no cartório, independentemente do uso.",
+            "B) A posse-trabalho, ou seja, quem efetivamente torna a terra produtiva.",
+            "C) O pagamento em dia do ITR.",
+            "D) A antiguidade do título de propriedade."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O princípio valoriza a posse-trabalho em detrimento da mera propriedade formal. Tem mais valor quem trabalha a terra.",
+        sourcePages: [3],
+        sourceExcerpt: "valoriza a posse-trabalho em detrimento da mera propriedade formal."
+    },
+    {
+        id: "Q010",
+        tema: "Princípios Fundamentais",
+        enunciado: "O Princípio do Combate às Terras Improdutivas visa combater quais duas figuras distorcidas da propriedade agrária?",
+        alternativas: [
+            "A) O agronegócio e a agricultura familiar.",
+            "B) O latifúndio e o minifúndio.",
+            "C) As terras devolutas e as terras indígenas.",
+            "D) As áreas de preservação e as áreas urbanas."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O texto afirma que o Direito Agrário busca combater tanto os latifúndios (grandes e improdutivos) quanto os minifúndios (pequenos e antieconômicos).",
+        sourcePages: [4],
+        sourceExcerpt: "busca combater tanto os latifúndios... quanto os minifúndios."
+    },
+    
+    // --- IMÓVEL RURAL E CLASSIFICAÇÃO ---
+    {
+        id: "Q011",
+        tema: "Classificação do Imóvel",
+        enunciado: "Existe uma antinomia entre o conceito de imóvel rural no CTN e no Estatuto da Terra. Segundo o STJ (Tema 174), qual critério prevalece para definir a incidência de ITR?",
+        alternativas: [
+            "A) A localização geográfica (zona urbana vs. rural).",
+            "B) A destinação econômica do imóvel.",
+            "C) A existência de melhoramentos urbanos (água, luz).",
+            "D) A vontade expressa do proprietário."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "O STJ pacificou que prevalece o critério da destinação econômica. Se há atividade agrária, incide ITR, mesmo em zona urbana.",
+        sourcePages: [5, 13],
+        sourceExcerpt: "prevalece o critério da destinação econômica do imóvel."
+    },
+    {
+        id: "Q012",
+        tema: "Classificação do Imóvel",
+        enunciado: "De acordo com o CTN (Art. 32), o imóvel urbano é definido pela:",
+        alternativas: [
+            "A) Destinação econômica.",
+            "B) Localização na zona urbana definida em lei municipal, com a presença de melhoramentos.",
+            "C) Tamanho da área construída.",
+            "D) Inexistência de produção agrícola."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O CTN adota o critério da localização (zona urbana) com requisito mínimo de melhoramentos (meio-fio, água, luz, etc.).",
+        sourcePages: [4],
+        sourceExcerpt: "localizado na zona urbana do Município... existência de melhoramentos..."
+    },
+    {
+        id: "Q013",
+        tema: "Classificação do Imóvel",
+        enunciado: "Como é definida a 'Pequena Propriedade' na classificação do imóvel rural apresentada no texto?",
+        alternativas: [
+            "A) Área inferior a 1 módulo fiscal.",
+            "B) Área entre 1 e 4 módulos fiscais.",
+            "C) Área entre 4 e 15 módulos fiscais.",
+            "D) Área superior a 15 módulos fiscais."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O texto define Pequena Propriedade como o imóvel que possui área entre 1 a 4 módulos fiscais.",
+        sourcePages: [5],
+        sourceExcerpt: "PEQUENA PROPRIEDADE é o imóvel que possui uma área entre 1 a 4 módulos fiscais."
+    },
+    {
+        id: "Q014",
+        tema: "Classificação do Imóvel",
+        enunciado: "Qual a definição de 'Minifúndio' segundo o material?",
+        alternativas: [
+            "A) Imóvel rural explorado por empresa multinacional.",
+            "B) Imóvel com área superior ao módulo, mas improdutivo.",
+            "C) Imóvel rural que possui dimensão inferior à do módulo fiscal.",
+            "D) Imóvel destinado a lazer."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "Minifúndio é o imóvel rural que possui uma dimensão inferior à do módulo fiscal.",
+        sourcePages: [5],
+        sourceExcerpt: "MINIFÚNDIO é o imóvel rural que possui uma dimensão inferior à do módulo fiscal."
+    },
+    {
+        id: "Q015",
+        tema: "Classificação do Imóvel",
+        enunciado: "A 'Propriedade Familiar' é caracterizada por:",
+        alternativas: [
+            "A) Ser explorada direta e pessoalmente pelo agricultor e sua família, garantindo-lhes o sustento.",
+            "B) Pertencer a uma família tradicional, independentemente da produção.",
+            "C) Ter área superior a 15 módulos fiscais.",
+            "D) Utilizar exclusivamente mão de obra assalariada permanente."
+        ],
+        correta: 0,
+        dificuldade: "médio",
+        justificativa: "É o imóvel explorado direta e pessoalmente pelo agricultor e sua unidade familiar, garantindo sustento.",
+        sourcePages: [5],
+        sourceExcerpt: "direta e pessoalmente é explorado pelo agricultor e por sua unidade familiar..."
+    },
+    {
+        id: "Q016",
+        tema: "Classificação do Imóvel",
+        enunciado: "Qual a definição de 'Latifúndio' apresentada no texto?",
+        alternativas: [
+            "A) Qualquer propriedade acima de 1000 hectares.",
+            "B) Imóvel com área superior ao módulo, porém mantido improdutivo.",
+            "C) Imóvel altamente produtivo voltado para exportação.",
+            "D) Conjunto de pequenas propriedades anexadas."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Latifúndio é definido como o imóvel que possui área superior ao módulo, porém é mantida improdutiva.",
+        sourcePages: [5],
+        sourceExcerpt: "LATIFÚNDIO é o imóvel que possui área superior ao módulo, porém é mantida improdutiva."
+    },
+
+    // --- DESAPROPRIAÇÃO E EXPROPRIAÇÃO ---
+    {
+        id: "Q017",
+        tema: "Desapropriação e Expropriação",
+        enunciado: "A desapropriação por interesse social para fins de reforma agrária (Art. 184 CF) é competência de qual ente?",
+        alternativas: [
+            "A) Municípios.",
+            "B) Estados.",
+            "C) União.",
+            "D) Todos os entes (concorrente)."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "O Art. 184 da CF é claro: 'Compete à União desapropriar por interesse social, para fins de reforma agrária...'.",
+        sourcePages: [6],
+        sourceExcerpt: "Compete à União desapropriar por interesse social..."
+    },
+    {
+        id: "Q018",
+        tema: "Desapropriação e Expropriação",
+        enunciado: "O Art. 243 da Constituição prevê a expropriação (confisco) de propriedades. Em quais casos isso ocorre?",
+        alternativas: [
+            "A) Atraso no pagamento do ITR por mais de 5 anos.",
+            "B) Culturas ilegais de plantas psicotrópicas ou exploração de trabalho escravo.",
+            "C) Falta de averbação da Reserva Legal.",
+            "D) Abandono da terra por 2 anos."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "As terras são expropriadas se localizadas culturas ilegais de plantas psicotrópicas ou exploração de trabalho escravo.",
+        sourcePages: [2, 26],
+        sourceExcerpt: "culturas ilegais de plantas psicotrópicas ou a exploração de trabalho escravo..."
+    },
+    {
+        id: "Q019",
+        tema: "Desapropriação e Expropriação",
+        enunciado: "No caso de expropriação prevista no Art. 243 (trabalho escravo/psicotrópicos), haverá indenização ao proprietário?",
+        alternativas: [
+            "A) Sim, em TDA.",
+            "B) Sim, em dinheiro.",
+            "C) Não, é sem qualquer indenização.",
+            "D) Apenas pelas benfeitorias necessárias."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "O artigo estabelece que serão expropriadas 'sem qualquer indenização ao proprietário'.",
+        sourcePages: [2],
+        sourceExcerpt: "sem qualquer indenização ao proprietário..."
+    },
+    {
+        id: "Q020",
+        tema: "Desapropriação e Expropriação",
+        enunciado: "Na desapropriação sancionatória urbana (Art. 182, §4º CF), qual é a ordem sucessiva de penalidades para o proprietário que não utiliza o solo adequadamente?",
+        alternativas: [
+            "A) Desapropriação imediata -> Multa -> Prisão.",
+            "B) Parcelamento/edificação compulsórios -> IPTU progressivo -> Desapropriação com títulos.",
+            "C) Aumento de ITR -> Perda da posse -> Confisco.",
+            "D) Notificação -> Despejo -> Leilão."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "A sequência é: I - parcelamento ou edificação compulsórios; II - IPTU progressivo no tempo; III - desapropriação com pagamento em títulos.",
+        sourcePages: [6],
+        sourceExcerpt: "sob pena, sucessivamente, de: I - parcelamento... II - imposto... III - desapropriação..."
+    },
+
+    // --- USUCAPIÃO ---
+    {
+        id: "Q021",
+        tema: "Usucapião",
+        enunciado: "Qual é o prazo de posse exigido para a Usucapião Extraordinária (Art. 1.238 CC)?",
+        alternativas: [
+            "A) 5 anos.",
+            "B) 10 anos.",
+            "C) 15 anos (redutível para 10).",
+            "D) 20 anos."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "A Usucapião Extraordinária exige 15 anos, podendo ser reduzida para 10 se houver moradia ou obras produtivas.",
+        sourcePages: [7],
+        sourceExcerpt: "prazo de 15 anos ininterruptos... pode ser reduzido para 10 anos..."
+    },
+    {
+        id: "Q022",
+        tema: "Usucapião",
+        enunciado: "A Usucapião Especial Rural (Constitucional) exige uma área máxima de:",
+        alternativas: [
+            "A) 250 m².",
+            "B) 50 hectares.",
+            "C) 100 hectares.",
+            "D) 15 módulos fiscais."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O Art. 191 da CF limita a área a não superior a 50 hectares.",
+        sourcePages: [9],
+        sourceExcerpt: "área de terra, em zona rural, não superior a cinquenta hectares..."
+    },
+    {
+        id: "Q023",
+        tema: "Usucapião",
+        enunciado: "Para a Usucapião Especial Rural, o possuidor pode ter outro imóvel?",
+        alternativas: [
+            "A) Sim, desde que seja urbano.",
+            "B) Sim, desde que seja menor que a área usucapida.",
+            "C) Não, ele não pode ser proprietário de imóvel rural ou urbano.",
+            "D) Sim, mas apenas em outro estado."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "O Art. 191 é claro: 'Aquele que, não sendo proprietário de imóvel rural ou urbano...'.",
+        sourcePages: [9],
+        sourceExcerpt: "desde que não seja proprietário de outro imóvel urbano ou rural."
+    },
+    {
+        id: "Q024",
+        tema: "Usucapião",
+        enunciado: "É possível adquirir imóveis públicos por usucapião?",
+        alternativas: [
+            "A) Sim, se a posse for superior a 20 anos.",
+            "B) Não, imóveis públicos não serão adquiridos por usucapião.",
+            "C) Sim, mas apenas terras devolutas estaduais.",
+            "D) Sim, mediante autorização legislativa."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "A CF veda expressamente: 'Os imóveis públicos não serão adquiridos por usucapião' (Art. 191, Parágrafo único).",
+        sourcePages: [10],
+        sourceExcerpt: "Os imóveis públicos não serão adquiridos por usucapião."
+    },
+    {
+        id: "Q025",
+        tema: "Usucapião",
+        enunciado: "Na Usucapião Ordinária (Art. 1.242 CC), além da posse, quais são os requisitos fundamentais?",
+        alternativas: [
+            "A) Apenas a boa-fé.",
+            "B) Justo título e boa-fé.",
+            "C) Pagamento de impostos e registro.",
+            "D) Ser produtor rural cadastrado."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A modalidade ordinária exige 'justo título e boa-fé' para o prazo de 10 anos.",
+        sourcePages: [7, 9],
+        sourceExcerpt: "desde que o adquirente possua justo título e boa-fé."
+    },
+    {
+        id: "Q026",
+        tema: "Usucapião",
+        enunciado: "Qual a diferença de prazo entre a usucapião especial rural e a extraordinária (regra geral)?",
+        alternativas: [
+            "A) Especial é 10 anos, Extraordinária é 20.",
+            "B) Especial é 5 anos, Extraordinária é 15 anos.",
+            "C) Ambas são 10 anos.",
+            "D) Especial é 2 anos, Extraordinária é 5 anos."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A usucapião especial rural exige 5 anos (Art. 191 CF), enquanto a extraordinária exige 15 anos (Art. 1.238 CC).",
+        sourcePages: [7, 9],
+        sourceExcerpt: "Extraordinário... prazo de 15 anos... Especial... prazo por 5 anos..."
+    },
+
+    // --- ESTRANGEIROS ---
+    {
+        id: "Q027",
+        tema: "Aquisição por Estrangeiros",
+        enunciado: "Para aquisição de terras por pessoa física estrangeira residente, qual é o limite de área que dispensa qualquer autorização (aquisição livre)?",
+        alternativas: [
+            "A) Até 50 módulos.",
+            "B) Até 3 módulos.",
+            "C) Até 100 hectares.",
+            "D) Nenhuma aquisição é livre."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Para imóvel com área não superior a 3 módulos, a aquisição será livre, independendo de autorização.",
+        sourcePages: [10],
+        sourceExcerpt: "área não superior a 3 (três) módulos, a aquisição será livre..."
+    },
+    {
+        id: "Q028",
+        tema: "Aquisição por Estrangeiros",
+        enunciado: "A soma das áreas rurais pertencentes a estrangeiros não pode ultrapassar qual percentual da superfície do município?",
+        alternativas: [
+            "A) 10%",
+            "B) 25%",
+            "C) 49%",
+            "D) 50%"
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "A Lei 5.709/71 estabelece que a soma não poderá ultrapassar a um quarto (25%) da superfície dos Municípios.",
+        sourcePages: [11],
+        sourceExcerpt: "não poderá ultrapassar a um quarto da superfície dos Municípios..."
+    },
+    {
+        id: "Q029",
+        tema: "Aquisição por Estrangeiros",
+        enunciado: "Em qual hipótese as restrições da Lei 5.709/71 para aquisição por estrangeiros NÃO se aplicam?",
+        alternativas: [
+            "A) Compra e venda direta.",
+            "B) Sucessão legítima (herança).",
+            "C) Doação.",
+            "D) Usucapião."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A lei excetua expressamente os casos de sucessão legítima das restrições impostas.",
+        sourcePages: [8, 11],
+        sourceExcerpt: "As restrições... não se aplicam aos casos de sucessão legítima."
+    },
+    {
+        id: "Q030",
+        tema: "Aquisição por Estrangeiros",
+        enunciado: "Aquisição de terras por estrangeiro pessoa física acima de 50 módulos depende de autorização de quem?",
+        alternativas: [
+            "A) Do INCRA.",
+            "B) Do Presidente da República.",
+            "C) Do Congresso Nacional.",
+            "D) Do Governador do Estado."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "Áreas acima de 50 módulos para pessoa física (ou 100 para jurídica) exigem autorização do Congresso Nacional.",
+        sourcePages: [8, 11],
+        sourceExcerpt: "Acima de 50 módulos: Requer autorização do Congresso Nacional."
+    },
+
+    // --- PROCEDIMENTO DISCRIMINATÓRIO ---
+    {
+        id: "Q031",
+        tema: "Procedimento Discriminatório",
+        enunciado: "Qual a finalidade do Procedimento Discriminatório?",
+        alternativas: [
+            "A) Escolher beneficiários da reforma agrária.",
+            "B) Identificar, demarcar e separar terras devolutas das particulares.",
+            "C) Discriminar tipos de solo para plantio.",
+            "D) Julgar crimes ambientais."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "A finalidade é identificar, demarcar e registrar a propriedade de terras devolutas, separando o público do privado.",
+        sourcePages: [16, 18],
+        sourceExcerpt: "finalidade específica de identificar, demarcar e registrar a propriedade de terras devolutas."
+    },
+    {
+        id: "Q032",
+        tema: "Procedimento Discriminatório",
+        enunciado: "O que são Terras Devolutas?",
+        alternativas: [
+            "A) Terras devolvidas por invasores.",
+            "B) Terras públicas sem destinação pública específica e sem domínio particular.",
+            "C) Terras indígenas demarcadas.",
+            "D) Latifúndios improdutivos."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "São terras públicas que não possuem destinação específica (não são prédios, praças) e não integram patrimônio particular.",
+        sourcePages: [19],
+        sourceExcerpt: "terras públicas que não possuem uma destinação pública específica... e que não integram o patrimônio particular."
+    },
+    {
+        id: "Q033",
+        tema: "Procedimento Discriminatório",
+        enunciado: "O procedimento discriminatório possui duas fases/modalidades. Qual é a regra geral para seu início?",
+        alternativas: [
+            "A) Via Judicial direta.",
+            "B) Via Administrativa.",
+            "C) Via Cartorária.",
+            "D) Via Legislativa."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O procedimento administrativo é a regra. A via judicial ocorre se houver litígio ou ineficácia do administrativo.",
+        sourcePages: [16, 20],
+        sourceExcerpt: "É a regra e tramita no âmbito da própria administração pública..."
+    },
+    {
+        id: "Q034",
+        tema: "Procedimento Discriminatório",
+        enunciado: "Quem compõe a Comissão Especial do procedimento administrativo discriminatório?",
+        alternativas: [
+            "A) Um Juiz, um Promotor e um Advogado.",
+            "B) Três servidores: um Bacharel em Direito (Presidente), um Agrônomo e um Secretário.",
+            "C) Três representantes do sindicato rural.",
+            "D) Um representante do INCRA e dois do Estado."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "A comissão é composta por 3 servidores: 1 Bacharel em Direito (Presidente), 1 Agrônomo e 1 Secretário.",
+        sourcePages: [17],
+        sourceExcerpt: "Composição da Comissão... 1 Bacharel em Direito... 1 Bacharel em Agronomia; 1 Secretário."
+    },
+    {
+        id: "Q035",
+        tema: "Procedimento Discriminatório",
+        enunciado: "Na ação discriminatória judicial, se a terra for da União, a competência é da:",
+        alternativas: [
+            "A) Justiça Estadual.",
+            "B) Justiça Federal.",
+            "C) Justiça do Trabalho.",
+            "D) Justiça Eleitoral."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "Se a ação for proposta pela União ou INCRA, a competência é da Justiça Federal (Art. 109 CF).",
+        sourcePages: [18, 20],
+        sourceExcerpt: "Justiça Federal: Se a ação for proposta pela União ou INCRA..."
+    },
+
+    // --- POLÍTICA AGRÁRIA E REFORMA ---
+    {
+        id: "Q036",
+        tema: "Política Agrária",
+        enunciado: "A Política Agrária se divide em duas frentes principais. Quais são?",
+        alternativas: [
+            "A) Política de Crédito e Política de Exportação.",
+            "B) Política de Reforma Agrária e Política Agrícola.",
+            "C) Política Ambiental e Política Social.",
+            "D) Política de Terras e Política de Águas."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "Ela se divide em Política de Reforma Agrária (estrutura fundiária) e Política Agrícola (suporte à produção).",
+        sourcePages: [21],
+        sourceExcerpt: "Política de Reforma Agrária... Política Agrícola..."
+    },
+    {
+        id: "Q037",
+        tema: "Política Agrária",
+        enunciado: "Sobre os incentivos fiscais na política agrícola, qual benefício é dado aos produtos destinados à exportação (Lei Kandir)?",
+        alternativas: [
+            "A) Isenção de ITR.",
+            "B) Isenção de Imposto de Renda.",
+            "C) Não pagam ICMS.",
+            "D) Crédito rural a juro zero."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "Produtos agrícolas destinados à exportação não pagam ICMS, conforme a Lei Kandir/CF.",
+        sourcePages: [22],
+        sourceExcerpt: "Produtos agrícolas destinados à exportação... não pagam ICMS."
+    },
+    {
+        id: "Q038",
+        tema: "Reforma Agrária",
+        enunciado: "Qual é o método de Reforma Agrária adotado pelo Brasil?",
+        alternativas: [
+            "A) Coletivista (terra do Estado).",
+            "B) Privatista (criação de novos proprietários).",
+            "C) Misto (arrendamento estatal).",
+            "D) Feudal."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O Brasil adota o modelo privatista, onde o Estado distribui a terra para criar novos proprietários privados.",
+        sourcePages: [25],
+        sourceExcerpt: "Método Privatista (Adotado pelo Brasil)... criar novos proprietários privados."
+    },
+    {
+        id: "Q039",
+        tema: "Reforma Agrária",
+        enunciado: "O beneficiário da reforma agrária recebe um título com cláusula de inalienabilidade. Qual o prazo dessa restrição?",
+        alternativas: [
+            "A) 5 anos.",
+            "B) 10 anos.",
+            "C) 20 anos.",
+            "D) Vitalício."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A Constituição (Art. 189) define que os títulos são innegociáveis pelo prazo de 10 anos.",
+        sourcePages: [25, 27],
+        sourceExcerpt: "Por 10 anos, ele NÃO PODE VENDER... inalienabilidade."
+    },
+    {
+        id: "Q040",
+        tema: "Reforma Agrária",
+        enunciado: "Na ordem de preferência para receber lotes da reforma agrária, quem tem a prioridade número 1 (para a sede do imóvel)?",
+        alternativas: [
+            "A) O trabalhador sem terra.",
+            "B) O desapropriado.",
+            "C) A vítima de trabalho escravo.",
+            "D) O arrendatário."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "O desapropriado (antigo dono) tem preferência para ficar com a parcela onde se situava a sede.",
+        sourcePages: [27],
+        sourceExcerpt: "1. O Desapropriado: O antigo proprietário tem preferência..."
+    },
+
+    // --- CONTRATOS AGRÁRIOS ---
+    {
+        id: "Q041",
+        tema: "Contratos Agrários",
+        enunciado: "Qual a principal diferença entre Arrendamento Rural e Parceria Rural?",
+        alternativas: [
+            "A) O Arrendamento é gratuito, a Parceria é onerosa.",
+            "B) No Arrendamento paga-se um aluguel fixo; na Parceria divide-se lucros e riscos (sociedade).",
+            "C) O Arrendamento é para pecuária, a Parceria para agricultura.",
+            "D) A Parceria exige contrato escrito, o Arrendamento não."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O texto associa Arrendamento a Aluguel e Parceria a Sociedade (riscos compartilhados).",
+        sourcePages: [28],
+        sourceExcerpt: "1. Arrendamento Rural (Aluguel). 2. Parceria Rural (Sociedade)."
+    },
+    {
+        id: "Q042",
+        tema: "Contratos Agrários",
+        enunciado: "Os contratos agrários podem ser verbais?",
+        alternativas: [
+            "A) Não, apenas escritos.",
+            "B) Sim, a regra é a informalidade e são protegidos por lei.",
+            "C) Sim, mas não têm validade jurídica.",
+            "D) Apenas para comodato."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A regra é a informalidade. Contratos verbais valem e são protegidos pela lei.",
+        sourcePages: [28],
+        sourceExcerpt: "A regra é a informalidade. Contratos verbais... valem e são protegidos..."
+    },
+    {
+        id: "Q043",
+        tema: "Contratos Agrários",
+        enunciado: "O que preconiza o princípio 'Pacta Sunt Servanda' no Direito Agrário?",
+        alternativas: [
+            "A) O contrato é absoluto e imutável.",
+            "B) O contrato faz lei entre as partes, mas é relativizado para proteger o hipossuficiente.",
+            "C) O contrato verbal não tem valor.",
+            "D) O Estado não pode intervir nos contratos."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "Embora crie obrigatoriedade, no Direito Agrário esse princípio é relativizado para proteger o mais fraco (trabalhador/arrendatário).",
+        sourcePages: [29],
+        sourceExcerpt: "esse princípio é relativizado para proteger o mais fraco..."
+    },
+    
+    // EXTRAS / DIVERSOS
+    {
+        id: "Q044",
+        tema: "Princípios Fundamentais",
+        enunciado: "O conceito de 'Empresa Agrária' é incentivado por qual princípio?",
+        alternativas: [
+            "A) Princípio do Fortalecimento da Empresa Agrária.",
+            "B) Princípio da Despublicização.",
+            "C) Princípio da Reforma Agrária.",
+            "D) Princípio da Inalienabilidade."
+        ],
+        correta: 0,
+        dificuldade: "fácil",
+        justificativa: "Princípio do Fortalecimento da Empresa Agrária: Incentiva a organização da atividade rural sob a forma de empresa.",
+        sourcePages: [4],
+        sourceExcerpt: "Princípio do Fortalecimento da Empresa Agrária..."
+    },
+    {
+        id: "Q045",
+        tema: "Política Agrária",
+        enunciado: "Qual a função do CONAB na política agrícola?",
+        alternativas: [
+            "A) Desapropriar terras.",
+            "B) Julgar conflitos.",
+            "C) Garantia de preço mínimo e estoques reguladores.",
+            "D) Pesquisa genética."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "O texto cita a CONAB atuando na inteligência de mercado, estoques reguladores e garantia de preço mínimo (PGPM).",
+        sourcePages: [22],
+        sourceExcerpt: "CONAB... estoques reguladores e garantia de preço mínimo..."
+    },
+    {
+        id: "Q046",
+        tema: "Reforma Agrária",
+        enunciado: "Servidores públicos podem ser beneficiários da reforma agrária? Qual a regra e exceção?",
+        alternativas: [
+            "A) Sim, todos podem.",
+            "B) Não, regra geral proíbe, salvo exceções como professores rurais e agentes de saúde.",
+            "C) Não, sem exceções.",
+            "D) Apenas militares."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "A regra geral proíbe, mas há exceções para Agentes de Saúde, Professores e Técnicos Agrícolas que vivem na comunidade.",
+        sourcePages: [27],
+        sourceExcerpt: "Regra Geral: Servidores... NÃO podem... EXCEÇÕES... Professores rurais... Agentes..."
+    },
+    {
+        id: "Q047",
+        tema: "Contratos Agrários",
+        enunciado: "No contrato de Comodato Rural, qual a característica principal?",
+        alternativas: [
+            "A) É oneroso.",
+            "B) É um empréstimo gratuito da terra.",
+            "C) Transfere a propriedade.",
+            "D) É vitalício."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O Comodato Rural é definido como empréstimo gratuito da terra.",
+        sourcePages: [28],
+        sourceExcerpt: "Comodato Rural: Empréstimo gratuito da terra."
+    },
+    {
+        id: "Q048",
+        tema: "Reforma Agrária",
+        enunciado: "O que ocorre com benfeitorias na desapropriação para reforma agrária?",
+        alternativas: [
+            "A) Não são indenizadas.",
+            "B) São indenizadas em TDA.",
+            "C) São indenizadas em dinheiro.",
+            "D) São confiscadas."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "A terra nua é paga em TDA, mas as benfeitorias úteis e necessárias são indenizadas em dinheiro (Art. 184 §1º CF).",
+        sourcePages: [25],
+        sourceExcerpt: "indenizar a terra nua em TDA... e benfeitorias em dinheiro."
+    },
+    {
+        id: "Q049",
+        tema: "Princípios Fundamentais",
+        enunciado: "A função social da propriedade exige respeito a três eixos principais, EXCETO:",
+        alternativas: [
+            "A) Produtividade (econômico).",
+            "B) Meio Ambiente (ecológico).",
+            "C) Relações de trabalho (social).",
+            "D) Lucratividade máxima para exportação."
+        ],
+        correta: 3,
+        dificuldade: "médio",
+        justificativa: "A função social exige: propriedade produtiva, justiça social (trabalho) e respeito ao meio ambiente. Lucratividade máxima não é requisito constitucional.",
+        sourcePages: [2],
+        sourceExcerpt: "propriedade deve ser produtiva, gerar justiça social e respeitar o meio ambiente."
+    },
+    {
+        id: "Q050",
+        tema: "Procedimento Discriminatório",
+        enunciado: "O que é 'Grilagem' no contexto implícito do procedimento discriminatório?",
+        alternativas: [
+            "A) Criação de grilos.",
+            "B) Falsificação de títulos de propriedade para usurpar terras públicas.",
+            "C) Técnica de plantio.",
+            "D) Tipo de contrato de parceria."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O procedimento discriminatório visa combater fraudes em títulos (grilagem) para separar o público do privado.",
+        sourcePages: [17],
+        sourceExcerpt: "Suspeita de fraude em um dos títulos."
+    },
+
+    // --- QUESTÕES DA ATIVIDADE DE DIREITO AGRÁRIO (NOVAS) ---
+    {
+        id: "Q051",
+        tema: "Usucapião (Atividade)",
+        enunciado: "Para que seja deferida a usucapião especial rural (pro labore), a Constituição Federal exige quais requisitos específicos quanto à área e titularidade?",
+        alternativas: [
+            "A) Área não superior a 50 módulos fiscais e não ser proprietário de imóvel rural.",
+            "B) Área não superior a 50 hectares e não ser proprietário de outro imóvel urbano ou rural.",
+            "C) Área de até 100 hectares e morar na terra.",
+            "D) Área mínima de 1 módulo fiscal e boa-fé."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "Art. 191 CF: área não superior a 50 hectares (medida fixa, não variável como módulo) e não ser proprietário de nenhum outro imóvel (rural ou urbano).",
+        sourcePages: ["Atividade Q1", 12],
+        sourceExcerpt: "Erro comum: 50 módulos vs 50 hectares. Correto: 50 hectares."
+    },
+    {
+        id: "Q052",
+        tema: "Função Social (Atividade)",
+        enunciado: "A função social da propriedade rural exige o cumprimento simultâneo de critérios. Qual das alternativas abaixo NÃO é um desses critérios constitucionais?",
+        alternativas: [
+            "A) Observância das disposições que regulam as relações de trabalho.",
+            "B) Utilização adequada dos recursos naturais e preservação do meio ambiente.",
+            "C) Incentivo à pesquisa e desenvolvimento tecnológico.",
+            "D) Exploração que favoreça o bem-estar dos proprietários e trabalhadores."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "O incentivo à pesquisa é instrumento da política agrícola (Art. 187), mas não é requisito intrínseco para a propriedade cumprir sua função social (Art. 186).",
+        sourcePages: ["Atividade Q2", 2],
+        sourceExcerpt: "Critérios: Produtividade, Meio Ambiente, Trabalho, Bem-estar."
+    },
+    {
+        id: "Q053",
+        tema: "Função Social (Atividade)",
+        enunciado: "Joaquim possui 150 hectares integralmente plantados com soja, obtendo alta produtividade, mas desrespeitando as margens dos cursos d'água (APPs). Segundo a CF, seu imóvel:",
+        alternativas: [
+            "A) Cumpre a função social pelo alto grau de produtividade e prêmio recebido.",
+            "B) Cumpre a função social pois gera divisas econômicas para a região.",
+            "C) Não cumpre a função social, diante da ausência de preservação do meio ambiente.",
+            "D) Não cumpre a função social por ser considerado latifúndio improdutivo."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "A produtividade (econômico) sozinha não basta. É necessário cumprir simultaneamente o requisito ambiental (Art. 186, II CF).",
+        sourcePages: ["Atividade Q3", 2],
+        sourceExcerpt: "A propriedade deve... respeitar o meio ambiente."
+    },
+    {
+        id: "Q054",
+        tema: "Procedimento Discriminatório (Atividade)",
+        enunciado: "Sobre o início do procedimento discriminatório de terras devolutas da União, é correto afirmar que:",
+        alternativas: [
+            "A) Sempre se inicia via judicial.",
+            "B) Sempre se inicia via administrativa, sem exceções.",
+            "C) A regra é a via administrativa, mas pode iniciar via judicial se a administrativa for dispensada ou ineficaz.",
+            "D) A competência é sempre da Justiça Estadual, mesmo para terras da União."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "Lei 6.383/76 permite a via judicial direta em casos excepcionais. Além disso, se a terra é da União, a competência é Federal.",
+        sourcePages: ["Atividade Q4", 20],
+        sourceExcerpt: "Não se inicia 'sempre' pela via administrativa... Art. 19 permite instauração direta."
+    },
+    {
+        id: "Q055",
+        tema: "Procedimento Discriminatório (Atividade)",
+        enunciado: "Num procedimento discriminatório, identificou-se uma fazenda de multinacional abandonada há 20 anos, ocupada por famílias produtivas. Qual a tese de defesa correta para as famílias?",
+        alternativas: [
+            "A) Alegar usucapião de terra pública.",
+            "B) Solicitar indenização à multinacional por benfeitorias.",
+            "C) Pleitear o reconhecimento da posse-trabalho e o descumprimento da função social pela empresa para fins de reforma/regularização.",
+            "D) Aguardar o despejo imediato."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "O abandono quebra a função social. A posse-trabalho das famílias deve ser valorizada para eventual regularização fundiária ou reforma agrária.",
+        sourcePages: ["Atividade Q5", 2],
+        sourceExcerpt: "Princípio da Utilização da Terra Sobreposta à Titulação Dominial."
+    },
+    {
+        id: "Q056",
+        tema: "Tributação e Imóvel Rural (Atividade)",
+        enunciado: "Alberto tem imóvel com atividade agrícola que, com a expansão da cidade, ficou em zona urbana. O município cobrou IPTU. Qual o entendimento do STJ (Tema 174)?",
+        alternativas: [
+            "A) O IPTU é devido pois o imóvel está localizado na zona urbana.",
+            "B) É devido ITR, pois prevalece a destinação econômica agrícola sobre a localização.",
+            "C) Deve pagar IPTU e ITR simultaneamente.",
+            "D) O imóvel torna-se isento de qualquer imposto."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "STJ Tema 174: Não incide IPTU, mas ITR, sobre imóvel em zona urbana comprovadamente utilizado em exploração extrativa, vegetal, agrícola, pecuária ou agroindustrial.",
+        sourcePages: ["Atividade Q6", 13],
+        sourceExcerpt: "prevalece o critério da destinação econômica do imóvel."
+    },
+    {
+        id: "Q057",
+        tema: "Imóvel Rural (Atividade)",
+        enunciado: "Há um loteamento formalizado na prefeitura mas não implementado na prática. No local, a terra é usada para exploração agrícola. O imóvel é considerado:",
+        alternativas: [
+            "A) Rural, pela ausência da efetiva implantação do loteamento e presença da atividade agrária.",
+            "B) Urbano, pelo simples registro do loteamento na prefeitura.",
+            "C) Expansão urbana, sujeito apenas ao IPTU.",
+            "D) Misto, sendo parte rural e parte urbano."
+        ],
+        correta: 0,
+        dificuldade: "médio",
+        justificativa: "Prevalência da destinação (Estatuto da Terra) e da realidade fática sobre o registro formal não implementado.",
+        sourcePages: ["Atividade Q7", 13],
+        sourceExcerpt: "Critério da destinação econômica."
+    },
+    {
+        id: "Q058",
+        tema: "História do Direito Agrário (Atividade)",
+        enunciado: "Qual foi o principal objetivo da Lei de Terras de 1850 (Lei n.º 601)?",
+        alternativas: [
+            "A) Criar o INCRA e a reforma agrária moderna.",
+            "B) Regulamentar a distribuição gratuita de terras por sesmarias.",
+            "C) Extinguir o regime de sesmarias e instituir a compra e venda como forma de aquisição de terras públicas.",
+            "D) Permitir a usucapião de terras públicas por qualquer cidadão."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "A Lei de Terras de 1850 acabou com a apropriação por posse simples ou concessão real (sesmarias), exigindo a compra (revalidação) para regularizar o domínio.",
+        sourcePages: ["Atividade Q8"],
+        sourceExcerpt: "Lei de Terras... instituiu a compra e venda."
+    },
+    {
+        id: "Q059",
+        tema: "Princípios Fundamentais (Atividade)",
+        enunciado: "O princípio da função social produz efeitos apenas no âmbito da propriedade privada?",
+        alternativas: [
+            "A) Sim, é exclusivo da propriedade privada.",
+            "B) Não, aplica-se também à posse, aos contratos agrários, à empresa e às terras públicas.",
+            "C) Sim, exceto para latifúndios produtivos.",
+            "D) Não, aplica-se apenas à propriedade urbana."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "A função social irradia efeitos para todo o sistema: posse (posse-trabalho), contratos (limitação da autonomia) e terras públicas (dever do Estado).",
+        sourcePages: ["Atividade Q9", 14],
+        sourceExcerpt: "o princípio irradia seus efeitos para diversos outros institutos... posse... contratos... terras públicas."
+    },
+    {
+        id: "Q060",
+        tema: "Estrangeiros (Atividade)",
+        enunciado: "Albert (americano, PF) quer comprar 200 hectares em Mateiros/TO. O módulo local é 70 hectares (área = 2,85 módulos). Qual a exigência legal?",
+        alternativas: [
+            "A) Autorização do Congresso Nacional.",
+            "B) Autorização expressa do INCRA.",
+            "C) Aquisição livre de autorização especial, pois é inferior a 3 módulos, exigindo apenas escritura e registro.",
+            "D) Proibição total de compra por ser em faixa de fronteira."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "Lei 5.709/71: Aquisição por pessoa física estrangeira até 3 módulos de exploração indefinida é livre de autorização ou licença.",
+        sourcePages: ["Atividade Q10", 15],
+        sourceExcerpt: "Como a área negociada (2,85 MEI) é inferior a 3 MEI, a compra é considerada livre."
+    }
+];
+
+// Corrigido: Removida a duplicação. O quiz agora usa apenas as 60 questões reais.
+const QUESTIONS = QUESTIONS_DB; 
+
+// --- LÓGICA DO QUIZ ---
+
+let currentQuestionIndex = 0;
+let userAnswers = {}; // { qId: optionIndex }
+let bookmarks = new Set();
+let shuffledQuestions = [];
+
+// Elementos DOM
+const screenStart = document.getElementById('startScreen');
+const screenQuiz = document.getElementById('quizScreen');
+const screenResult = document.getElementById('resultScreen');
+const progressBar = document.getElementById('progressBar');
+const topStats = document.getElementById('topStats');
+
+function startQuiz() {
+    // 1. Aplicar Filtros
+    const diffFilter = document.getElementById('filterDifficulty').value;
+    const searchFilter = document.getElementById('filterSearch').value.toLowerCase();
+    
+    let filtered = QUESTIONS.filter(q => {
+        const matchDiff = diffFilter === 'all' || q.dificuldade === diffFilter;
+        const matchSearch = !searchFilter || 
+                            q.enunciado.toLowerCase().includes(searchFilter) || 
+                            q.justificativa.toLowerCase().includes(searchFilter);
+        return matchDiff && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+        alert("Nenhuma questão encontrada com esses filtros.");
+        return;
+    }
+
+    // 2. Embaralhar se necessário
+    const shuffleQ = document.getElementById('shuffleQuestions').checked;
+    if (shuffleQ) {
+        shuffledQuestions = filtered.sort(() => Math.random() - 0.5);
+    } else {
+        shuffledQuestions = filtered;
+    }
+
+    // 3. Resetar estado
+    currentQuestionIndex = 0;
+    userAnswers = {};
+    document.getElementById('totalQuestionsCount').innerText = filtered.length;
+    
+    // 4. Mudar Tela
+    screenStart.classList.remove('active');
+    screenQuiz.classList.add('active');
+    topStats.style.display = 'flex';
+    
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = shuffledQuestions[currentQuestionIndex];
+    const total = shuffledQuestions.length;
+
+    // Atualizar UI Geral
+    document.getElementById('qCount').innerText = `${currentQuestionIndex + 1}/${total}`;
+    updateProgress();
+    
+    // Atualizar Card da Questão
+    document.getElementById('qId').innerText = q.id;
+    const badgeDiff = document.getElementById('qDifficulty');
+    badgeDiff.innerText = q.dificuldade;
+    badgeDiff.className = `badge ${q.dificuldade}`; 
+    
+    document.getElementById('qTheme').innerText = q.tema;
+    
+    document.getElementById('qText').innerText = q.enunciado;
+    
+    // Bookmark status
+    const btnBook = document.getElementById('bookmarkBtn');
+    btnBook.className = bookmarks.has(q.id) ? 'bookmark-btn active' : 'bookmark-btn';
+    btnBook.innerText = bookmarks.has(q.id) ? '★' : '☆';
+
+    // Gerar Opções
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+
+    // Embaralhar opções se configurado
+    const shuffleOpt = document.getElementById('shuffleOptions').checked;
+    let optionsMap = q.alternativas.map((text, index) => ({ text, originalIndex: index }));
+    
+    if (shuffleOpt) {
+        optionsMap.sort(() => Math.random() - 0.5);
+    }
+
+    // Letras fixas para exibição
+    const prefixes = ["A) ", "B) ", "C) ", "D) ", "E) "];
+
+    optionsMap.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        
+        // Remove prefixo original para não duplicar (ex: "A) Texto" vira "Texto")
+        const cleanText = opt.text.replace(/^[A-Z]\)\s*/, '');
+        btn.innerText = prefixes[idx] + cleanText;
+        
+        // Guarda índice real para verificação
+        btn.dataset.originalIndex = opt.originalIndex;
+        
+        btn.onclick = () => selectAnswer(opt.originalIndex, btn, q);
+        container.appendChild(btn);
+    });
+
+    // Resetar Feedback e Botão Próximo
+    document.getElementById('feedbackArea').classList.remove('visible');
+    document.getElementById('nextBtn').disabled = true;
+}
+
+function selectAnswer(selectedIndex, btnElement, questionObj) {
+    const container = document.getElementById('optionsContainer');
+    const buttons = container.getElementsByClassName('option-btn');
+    for (let btn of buttons) { btn.disabled = true; }
+
+    const isCorrect = selectedIndex === questionObj.correta;
+    
+    if (isCorrect) {
+        btnElement.classList.add('correct');
+    } else {
+        btnElement.classList.add('wrong');
+        // Mostrar a correta baseada no índice original guardado no dataset
+        for (let btn of buttons) {
+            if (parseInt(btn.dataset.originalIndex) === questionObj.correta) {
+                btn.classList.add('correct');
+            }
+        }
+    }
+
+    userAnswers[questionObj.id] = isCorrect;
+    updateScoreDisplay();
+
+    const fbArea = document.getElementById('feedbackArea');
+    document.getElementById('feedbackText').innerText = questionObj.justificativa;
+    document.getElementById('feedbackSource').innerText = `Fonte: ${Array.isArray(questionObj.sourcePages) ? questionObj.sourcePages.join(', ') : questionObj.sourcePages} - "${questionObj.sourceExcerpt}"`;
+    fbArea.classList.add('visible');
+
+    document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < shuffledQuestions.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function updateProgress() {
+    const pct = ((currentQuestionIndex) / shuffledQuestions.length) * 100;
+    progressBar.style.width = `${pct}%`;
+}
+
+function updateScoreDisplay() {
+    const corrects = Object.values(userAnswers).filter(v => v).length;
+    document.getElementById('scoreDisplay').innerText = corrects;
+}
+
+function toggleBookmark() {
+    const q = shuffledQuestions[currentQuestionIndex];
+    if (bookmarks.has(q.id)) {
+        bookmarks.delete(q.id);
+    } else {
+        bookmarks.add(q.id);
+    }
+    const btn = document.getElementById('bookmarkBtn');
+    btn.innerText = bookmarks.has(q.id) ? '★' : '☆';
+    btn.classList.toggle('active');
+}
+
+function quitQuiz() {
+    if (confirm("Tem certeza que deseja encerrar o quiz agora?")) {
+        finishQuiz();
+    }
+}
+
+function finishQuiz() {
+    screenQuiz.classList.remove('active');
+    screenResult.classList.add('active');
+    topStats.style.display = 'none';
+
+    const total = shuffledQuestions.length;
+    const answered = Object.keys(userAnswers).length;
+    const correct = Object.values(userAnswers).filter(v => v).length;
+    const percentage = total === 0 ? 0 : Math.round((correct / total) * 100);
+
+    document.getElementById('finalScore').innerText = `${percentage}%`;
+    document.getElementById('resCorrect').innerText = correct;
+    document.getElementById('resWrong').innerText = total - correct; 
+    document.getElementById('resBookmarked').innerText = bookmarks.size;
+}
+
+/**
+ * GERA RELATÓRIO VISUAL HTML (Gráfico estilo Word)
+ */
+function generatePerformanceReport() {
+    // 1. Agregar dados por tema
+    const themeStats = {};
+    
+    shuffledQuestions.forEach(q => {
+        if (!themeStats[q.tema]) {
+            themeStats[q.tema] = { total: 0, correct: 0 };
+        }
+        themeStats[q.tema].total++;
+        if (userAnswers[q.id] === true) {
+            themeStats[q.tema].correct++;
+        }
+    });
+
+    // 2. Construir HTML do Relatório
+    const now = new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR');
+    
+    let htmlContent = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head>
+        <meta charset="utf-8">
+        <title>Relatório de Desempenho - Direito Agrário</title>
+        <style>
+            body { font-family: 'Calibri', Arial, sans-serif; padding: 40px; color: #333; line-height: 1.5; }
+            h1 { color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px; }
+            h2 { color: #1b5e20; margin-top: 30px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+            th { background-color: #f5f5f5; text-align: left; padding: 12px; border-bottom: 2px solid #ddd; }
+            td { padding: 12px; border-bottom: 1px solid #eee; }
+            
+            /* Gráficos em CSS puro */
+            .bar-container { width: 100%; background-color: #e0e0e0; height: 20px; border-radius: 4px; overflow: hidden; }
+            .bar-fill { height: 100%; background-color: #4caf50; text-align: center; color: white; font-size: 10px; line-height: 20px; }
+            .bar-low { background-color: #f44336; } /* Vermelho para baixo desempenho */
+            .bar-med { background-color: #ff9800; } /* Laranja para médio */
+            
+            .summary-box { background: #e8f5e9; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #c8e6c9; }
+            .weak-spots { background: #ffebee; padding: 15px; border-radius: 8px; margin-top: 20px; border: 1px solid #ffcdd2; }
+            .footer { margin-top: 50px; font-size: 12px; color: #888; text-align: center; border-top: 1px solid #eee; padding-top: 20px; }
+            
+            @media print {
+                .no-print { display: none; }
+                body { padding: 0; }
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Relatório de Desempenho: Direito Agrário</h1>
+        <p><strong>Data:</strong> ${now}</p>
+        
+        <div class="summary-box">
+            <h3>Resumo Geral</h3>
+            <p><strong>Total de Questões:</strong> ${shuffledQuestions.length}</p>
+            <p><strong>Acertos:</strong> ${document.getElementById('resCorrect').innerText}</p>
+            <p><strong>Aproveitamento:</strong> ${document.getElementById('finalScore').innerText}</p>
+        </div>
+
+        <h2>Desempenho por Tema</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th width="30%">Tópico</th>
+                    <th width="50%">Gráfico de Aproveitamento</th>
+                    <th width="20%">Detalhes (Acertos/Total)</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    const weakThemes = [];
+
+    // Gerar linhas da tabela
+    for (const [theme, data] of Object.entries(themeStats)) {
+        const pct = Math.round((data.correct / data.total) * 100);
+        
+        let colorClass = 'bar-fill'; // Verde (padrão)
+        if (pct < 50) colorClass += ' bar-low'; // Vermelho
+        else if (pct < 70) colorClass += ' bar-med'; // Laranja
+        
+        if (pct < 60) weakThemes.push(theme);
+
+        htmlContent += `
+            <tr>
+                <td><strong>${theme}</strong></td>
+                <td>
+                    <div class="bar-container">
+                        <div class="${colorClass}" style="width: ${pct}%">${pct}%</div>
+                    </div>
+                </td>
+                <td>${data.correct} de ${data.total}</td>
+            </tr>
+        `;
+    }
+
+    htmlContent += `
+            </tbody>
+        </table>
+    `;
+
+    if (weakThemes.length > 0) {
+        htmlContent += `
+        <div class="weak-spots">
+            <h3 style="color: #c62828; margin-top: 0;">⚠️ Pontos de Atenção</h3>
+            <p>Com base nos seus resultados, recomendamos reforçar os estudos nos seguintes temas:</p>
+            <ul>
+                ${weakThemes.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+        </div>
+        `;
+    } else {
+        htmlContent += `
+        <div class="summary-box" style="margin-top:20px; background-color: #e3f2fd; border-color: #bbdefb;">
+            <h3 style="color: #1565c0; margin-top: 0;">👏 Parabéns!</h3>
+            <p>Você teve um bom desempenho em todos os tópicos abordados.</p>
+        </div>
+        `;
+    }
+
+    htmlContent += `
+        <div class="footer">
+            Relatório gerado automaticamente pelo Sistema de Quiz de Direito Agrário.<br>
+            &copy; 2025 Aleuciano. Todos os direitos reservados.
+        </div>
+        
+        <div class="no-print" style="position: fixed; bottom: 20px; right: 20px; background: white; padding: 15px; border: 1px solid #ccc; box-shadow: 0 0 10px rgba(0,0,0,0.2); border-radius: 8px;">
+            <button onclick="window.print()" style="padding: 10px 20px; cursor: pointer; background: #333; color: white; border: none; border-radius: 4px; font-weight: bold;">🖨️ Imprimir / Salvar PDF</button>
+            <button onclick="downloadDoc()" style="padding: 10px 20px; cursor: pointer; background: #1976d2; color: white; border: none; border-radius: 4px; margin-left: 10px; font-weight: bold;">💾 Baixar para Word (.doc)</button>
+        </div>
+
+        <script>
+            function downloadDoc() {
+                const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Relatório</title></head><body>";
+                const footer = "</body></html>";
+                const sourceHTML = header + document.body.innerHTML + footer;
+                
+                const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+                const fileDownload = document.createElement("a");
+                document.body.appendChild(fileDownload);
+                fileDownload.href = source;
+                fileDownload.download = 'Relatorio_Agrario.doc';
+                fileDownload.click();
+                document.body.removeChild(fileDownload);
+            }
+        <\/script>
+    </body>
+    </html>
+    `;
+
+    // Abrir em nova janela
+    const reportWindow = window.open('', '_blank');
+    reportWindow.document.write(htmlContent);
+    reportWindow.document.close();
+}
+
+// Inicializar contadores na tela inicial
+window.onload = () => {
+    document.getElementById('totalQuestionsCount').innerText = QUESTIONS.length;
+};
+</script>
+</body>
+</html>
